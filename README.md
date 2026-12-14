@@ -33,36 +33,29 @@
 ## Overview
 ### Dataset
 
-The dataset used in this study consists of protein sequences annotated with thermal adaptation classes.
+PTAC uses 2,400 protein records split into [1,920 training records](data/train.csv) and [480 test records](data/test.csv). Each CSV has three columns, `id` (record identifier), `seq` (amino acid sequence), and `label` (integer class).
 
-Each sequence is assigned to one of three classes:
+| Label | Class | Training | Test | Total |
+|:-----:|:------|---------:|-----:|------:|
+| `0` | Mesophile (嗜温) | 637 | 156 | 793 |
+| `1` | Thermophile (嗜热) | 746 | 170 | 916 |
+| `2` | Psychrophile (嗜冷) | 537 | 154 | 691 |
+| | **Total** | **1,920** | **480** | **2,400** |
 
-| Label | Class |
-|---|---|
-| 0 | Mesophile |
-| 1 | Thermophile |
-| 2 | Psychrophile |
+**Data correction.** The [previous training file](https://github.com/sjc88661/PTAC/blob/65d9ac3023e5aff32ee5c9d2377465d6f3161f79/data/train.csv) ended partway through record 1,496 (`sp_Q47Z40_236|2`). We restored the full sequence and label for that record and the 424 subsequent records from an archived copy. All 425 affected records belong to class `2`. The first 1,495 records and the test file are unchanged. If you downloaded the earlier version, replace `data/train.csv` before training or evaluating the model.
 
-The manuscript describes a 2,400-sequence three-class dataset divided into 1,920 training and 480 test records. In a file-level audit, a candidate dataset with those counts matched the class-labelled sequence collection published by Huang et al. The original collection did not specify a train/test split; whether the candidate files and split correspond to the manuscript's final run and released checkpoints remains to be confirmed.
+**Source and split.** The combined data match the [sequence collection published by Huang et al.](https://github.com/ailanhuang/A-machine-learning-model-for-psychrophilic-proteins/blob/717977b8ef20df4b8fe679f66d918b5230b19f2c/Protein%20sequences) by original identifier, sequence, class, and multiplicity. The source file groups records by class. PTAC's split follows the archived PTAC files, whose IDs and labels match the archived prediction tables in order. No input checksum from the final manuscript run is available to verify that exact file version.
 
-Source: Huang A, Lu F, Liu F. Discrimination of psychrophilic enzymes using machine learning algorithms with amino acid composition descriptor. *Frontiers in Microbiology*. 2023;14:1130594. [DOI: 10.3389/fmicb.2023.1130594](https://doi.org/10.3389/fmicb.2023.1130594). The published source contains some identical sequences with conflicting class labels; these require review rather than an assumed correction.
+The counts above include repeated sequences from the source. Training contains 1,918 distinct sequences and testing contains 479. No identical sequence occurs in both splits. Two pairs of identical sequences have conflicting class labels in the source. We retained the original labels. The classes describe temperature adaptation using source annotations. Approximate growth ranges are 20–45 °C for mesophiles, 45–80 °C for thermophiles, and −15–20 °C for psychrophiles. Individual protein melting temperatures are not supplied.
 
-The repository currently contains:
+Huang A, Lu F, Liu F. Discrimination of psychrophilic enzymes using machine learning algorithms with amino acid composition descriptor. *Frontiers in Microbiology*. 2023;14:1130594. [DOI 10.3389/fmicb.2023.1130594](https://doi.org/10.3389/fmicb.2023.1130594).
+
+**File integrity.** Compare the SHA-256 checksums below with the raw CSV downloads (UTF-8, LF line endings). Converting line endings changes the checksums.
+
+```text
+13ee13a14e4126b7c9600f16d47e002c4c75b6768905491794f0f65bee03ea4e  data/train.csv
+f8e3e54da1f088f6b93190a1b6c47d311411dd2310b70e3143c8ecbada0d6ada  data/test.csv
 ```
-data/
-├── train.csv
-└── test.csv
-```
-
-> **Data availability notice:** The current `data/train.csv` contains 1,495 complete records and one truncated record, so it does not contain the complete 1,920-record candidate training set. `data/test.csv` contains 480 complete records and matched the candidate test set by ID, sequence, and label in the audit. The training file and its relationship to the final manuscript run require confirmation before reproducible training. The published files have not been silently replaced.
-
-**PTAC** predicts a protein's thermal adaptation class from its amino acid sequence:
-
-| Label | Class | Description |
-|:-----:|:------|:------------|
-| `0` | **Mesophile**　嗜温 | Optimal growth at moderate temperatures (~20–45°C) |
-| `1` | **Thermophilic**　嗜热 | Optimal growth at high temperatures (~45–80°C) |
-| `2` | **Psychrophilic**　嗜冷 | Optimal growth at low temperatures (~-15-20°C) |
 
 ### Architecture
 
